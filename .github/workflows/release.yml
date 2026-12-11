@@ -47,14 +47,15 @@ jobs:
           set -euo pipefail
           TAG="${{ github.event.release.tag_name || github.ref_name }}"
           STAGE="klincad-${TAG}-linux"
-          mkdir -p "dist/${STAGE}"
-          cp -r klincad examples libs "${STAGE}/"
-          cp pyproject.toml README.md README.es.md LICENSE "${STAGE}/" 2>/dev/null || \
-            cp pyproject.toml README.md README.es.md "${STAGE}/"
+          STAGE_DIR="dist/${STAGE}"
+          mkdir -p "${STAGE_DIR}"
+          cp -r klincad examples libs "${STAGE_DIR}/"
+          cp pyproject.toml README.md README.es.md LICENSE "${STAGE_DIR}/" 2>/dev/null || \
+            cp pyproject.toml README.md README.es.md "${STAGE_DIR}/"
           printf '%s\n' '#!/bin/sh' \
-            'exec python3 -m klincad "$@"' > "${STAGE}/klincad.sh"
-          chmod +x "${STAGE}/klincad.sh"
-          find "${STAGE}" -name '__pycache__' -type d -prune -exec rm -rf {} +
+            'exec python3 -m klincad "$@"' > "${STAGE_DIR}/klincad.sh"
+          chmod +x "${STAGE_DIR}/klincad.sh"
+          find "${STAGE_DIR}" -name '__pycache__' -type d -prune -exec rm -rf {} +
           tar -czf "dist/klincad-${TAG}-linux.tar.gz" -C dist "${STAGE}"
           ls -lh dist/
 

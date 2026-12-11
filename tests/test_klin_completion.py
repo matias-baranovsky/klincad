@@ -1,6 +1,7 @@
 """Completitud KlinNode: símbolos faltantes, DesignRules persistidas, Gerber/Excellon."""
 from __future__ import annotations
 import json
+from pathlib import Path
 import pytest
 from klincad.core import (Component, ControlRole, DesignRules, ElectricalType,
     Point2D, get_symbol, default_value_for, symbol_category,
@@ -73,7 +74,7 @@ def test_gerber_excellon_deterministic(tmp_path):
     assert e1 == generate_excellon(proj)
     assert e1.startswith("M48") and "METRIC" in e1 and e1.rstrip().endswith("M30")
     paths = export_gerber_bundle(proj, str(tmp_path / "fab"))
-    assert [p.split("/")[-1:] for p in paths] == [["board-F_CU.gtl"], ["board-B_CU.gbl"], ["board.drl"]]
-    assert all(__import__("pathlib").Path(p).is_file() for p in paths)
+    assert [Path(p).name for p in paths] == ["board-F_CU.gtl", "board-B_CU.gbl", "board.drl"]
+    assert all(Path(p).is_file() for p in paths)
     manifest = json.loads(generate_klinbench_manifest(proj))
     assert manifest["design_rules"]["copper_layers"] == 2
