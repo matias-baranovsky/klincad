@@ -1,0 +1,23 @@
+# Reglas del proyecto KlinCAD
+
+## Rol y filosofía
+- Estás construyendo **KlinCAD**, una herramienta liviana, determinista y funcional de EDA (esquemático + PCB de 2 capas) orientada a mecatrónica, control y el ecosistema **KlinNode** (`Klin-RTOS`, `Klinedge`, `KlinCtrl`, `KlinBus`, `KlinBench`).
+- Priorizá simplicidad, legibilidad, bajo acoplamiento y arranque rápido frente a complejidad innecesaria.
+- **Alcance estricto:** ejecutá únicamente lo pedido en la microtarea activa. No agregues módulos, dependencias ni funciones fuera del alcance actual salvo que sean estrictamente necesarios para que compile y pase pruebas.
+
+## Arquitectura y separación de capas
+- Mantené separadas:
+  1. **Núcleo (`klincad/core/`, `klincad/io/`, `klincad/drc/`, `klincad/export/`)**: 100% determinista, sin dependencia obligatoria de `PySide6` ni de redes/IA.
+  2. **Asistente IA (`klincad/ai/`)**: siempre opcional, enchufable y de costo cero para el usuario (`heuristic`, `local_openai` o `byok`). Nunca bloquea el uso offline ni muta silenciosamente el modelo canónico.
+  3. **Interfaz gráfica (`klincad/ui/`)**: delgada; delega validación, serialización, DRC y exportación al núcleo. Nunca importes `PySide6` en el CLI o lógica *headless*.
+
+## Estándares de código Python
+- Escribí código limpio, modular y fácil de mantener, con anotaciones de tipos (`typing` / tipos estándar) en funciones y estructuras públicas.
+- Validá entradas y estados inválidos con excepciones o resultados explícitos; evitá *silent failures* o diccionarios opacos donde corresponda un modelo tipado.
+- Mantén la serialización determinista y *diff-friendly* (orden estable de claves/listas) para que los cambios en Git sean claros.
+- No dejes código muerto, *placeholders* sin resolver ni dependencias no usadas.
+
+## Pruebas y verificación
+- Cada microtarea debe incluir pruebas unitarias o de integración en `tests/` acordes a su alcance.
+- Antes de dar por cerrada una microtarea, corré los tests relevantes (`pytest`) y los comandos CLI/verificación correspondientes.
+- Al terminar, resumí qué archivos se crearon o modificaron, cómo se verificó y si quedó algún punto pendiente dentro del alcance.
